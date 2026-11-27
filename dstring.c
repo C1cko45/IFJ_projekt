@@ -52,8 +52,7 @@ void dstring_free(dstring *s)
 
 bool dstring_add_char(dstring *s, char c)
 {
-    if (s == NULL || s->str == NULL ||
-        s->capacity == 0 || s->len >= s->capacity)
+    if (s == NULL || s->str == NULL || s->capacity == 0 || s->len >= s->capacity)
         return false;
 
     if (s->len == s->capacity - 1)
