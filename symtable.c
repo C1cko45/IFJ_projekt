@@ -12,7 +12,6 @@
 #include "cleanup.h"
 #include "symtable.h"
 
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #define HTABLE_MAX_LOAD_FACTOR 7 // Load factor*10, to avoid floating-point conversion and arithmetic
@@ -138,7 +137,7 @@ void popScope(SymTable *sym_table)
 
     HTable *scope = &sym_table->scopes[sym_table->current];
     // free memory of all non-empty entries in scope (HTable)
-   for (size_t index = 0; index < scope->capacity; ++index)
+    for (size_t index = 0; index < scope->capacity; ++index)
     {
         if (scope->entries[index].state == BUSY)
         {
@@ -146,8 +145,8 @@ void popScope(SymTable *sym_table)
 
             if (scope->entries[index].entry_type == FUNCTION)
                 free(scope->entries[index].entry_data.function.parameters);
+        }
     }
-}
 
     free(scope->entries);
     scope->entries = NULL;
@@ -182,8 +181,7 @@ bool isEntry(const char *key, HTEntryType entry_type, HTable *table)
  */
 HTEntry *getEntry(const char *key, HTEntryType entry_type, HTable *table)
 {
-    if (key == NULL || table == NULL || entry_type == NONE ||
-        table->entries == NULL || table->capacity < 2)
+    if (key == NULL || table == NULL || entry_type == NONE || table->entries == NULL || table->capacity < 2)
     {
         fprintf(stderr, "getEntry() -- invalid argument.\n");
         exit(ERROR_INTERNAL);
@@ -200,17 +198,14 @@ HTEntry *getEntry(const char *key, HTEntryType entry_type, HTable *table)
         if (entry->state == EMPTY)
             return NULL;
 
-        if (entry->state == BUSY &&
-            entry->identifier != NULL &&
-            strcmp(entry->identifier, key) == 0)
+        if (entry->state == BUSY && entry->identifier != NULL && strcmp(entry->identifier, key) == 0)
         {
             if (entry_type == FUNCTION)
             {
                 if (entry->entry_type == FUNCTION)
                     return entry;
             }
-            else if (entry->entry_type == VAR ||
-                     entry->entry_type == VAL)
+            else if (entry->entry_type == VAR || entry->entry_type == VAL)
             {
                 return entry;
             }
@@ -230,8 +225,7 @@ HTEntry *getEntry(const char *key, HTEntryType entry_type, HTable *table)
  */
 void createIdentifier(HTEntry *entry, SymTable *sym_table)
 {
-    if (entry == NULL || sym_table == NULL ||
-        entry->identifier == NULL || entry->entry_type == NONE)
+    if (entry == NULL || sym_table == NULL || entry->identifier == NULL || entry->entry_type == NONE)
     {
         fprintf(stderr, "createIdentifier() -- invalid argument.\n");
         compilerError(ERROR_INTERNAL);
@@ -250,8 +244,7 @@ void createIdentifier(HTEntry *entry, SymTable *sym_table)
 
 bool changeVarType(const char *identifier, DataType target_type, SymTable *sym_table)
 {
-    if (identifier == NULL || sym_table == NULL ||
-        target_type == ANY || target_type == NIL)
+    if (identifier == NULL || sym_table == NULL || target_type == ANY || target_type == NIL)
     {
         fprintf(stderr, "changeVarType() -- invalid argument.\n");
         compilerError(ERROR_INTERNAL);
@@ -459,14 +452,14 @@ static void resizeScope(HTable *scope)
     HTEntry *old_entries = scope->entries;
     size_t new_capacity = nextPrime(scope->capacity * 2);
 
-   HTEntry *new_entries = calloc(new_capacity, sizeof(HTEntry));
+    HTEntry *new_entries = calloc(new_capacity, sizeof(HTEntry));
     if (new_entries == NULL)
     {
         fprintf(stderr, "resizeScope() -- calloc() failed.\n");
         compilerError(ERROR_INTERNAL);
     }
 
-scope->entries = new_entries;
+    scope->entries = new_entries;
     scope->capacity = new_capacity;
     scope->count = 0;
     for (size_t index = 0; index < old_capacity; ++index)
@@ -498,8 +491,7 @@ static void insertEntry(HTEntry *entry, HTable *table)
         exit(ERROR_INTERNAL);
     }
 
-    if ((table->count + 1) * 10 >
-        table->capacity * HTABLE_MAX_LOAD_FACTOR)
+    if ((table->count + 1) * 10 > table->capacity * HTABLE_MAX_LOAD_FACTOR)
     {
         resizeScope(table);
     }

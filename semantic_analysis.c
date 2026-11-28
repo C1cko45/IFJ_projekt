@@ -20,10 +20,9 @@ static size_t countParams(AST_NODE *param_node);
 static DataType getParamType(AST_NODE *target_node);
 static void pushParamsIntoScope(AST_NODE *param_node, SymTable *sym_table);
 static void allocateParams(size_t param_count, DataType **param_ptr);
+static DataType checkRangeFunc(AST_NODE *func_node, SymTable *sym_table);
 
 static DataType getTermType(AST_NODE *term_node, SymTable *sym_table);
-static void annotateAST(AST_NODE *identifier_node, HTEntry *sym_table_entry, HTEntryType entry_type);
-
 static bool isNumericType(DataType type);
 
 static DataType arithmExpr(AST_NODE *arithm_node, HTEntry *function_entry, SymTable *sym_table);
@@ -33,7 +32,7 @@ static DataType compareExpr(AST_NODE *compare_node, HTEntry *function_entry, Sym
 static DataType valmemExpr(AST_NODE *valmem_node, HTEntry *function_entry, SymTable *sym_table);
 static DataType ifExpr(AST_NODE *if_node, HTEntry *function_entry, SymTable *sym_table);
 
-static DataType checkRangeFunc(AST_NODE *func_node, SymTable *sym_table);
+static void annotateAST(AST_NODE *identifier_node, HTEntry *sym_table_entry, HTEntryType entry_type);
 
 static void insertBuiltin(size_t builtin_count, SymTable *sym_table);
 static void checkMain(AST_NODE *root, SymTable *sym_table);
@@ -82,7 +81,7 @@ static void functionDef(AST_NODE *function_node, SymTable *sym_table)
     // Create new local scope for function body
     pushScope(sym_table);
 
-    // update sym_table's function_entry to include info about each parameter's type
+    // Get sym_table's function entry
     HTEntry *function_entry = getIdentifier(function_node->left_ch->token.attr.str_val, FUNCTION, sym_table);
     if (function_entry == NULL)
     {
@@ -95,88 +94,93 @@ static void functionDef(AST_NODE *function_node, SymTable *sym_table)
 
     AST_NODE *program_node = function_node->right_ch;
     DataType *func_ret_type = &function_entry->entry_data.function.return_type;
-    while (program_node != NULL)
+    bool return_found = false;
+    // Process function body
+    for (; program_node != NULL; program_node = program_node->right_ch)
     {
-        if (program_node->right_ch == NULL) // if last statement in function body
+        // if not processing function's last statement
+        if (program_node->right_ch != NULL)
+            programStatement(program_node, function_entry, sym_table);
+        else // if last statement in function body, semantic checks of return type
         {
-            // Evaluate return value and compare its type with function return type
+            // Evaluate return value type
             DataType retval_type = programStatement(program_node, function_entry, sym_table);
+
+            // Function has no explicit return type -> Inferred from last statement return value
+            if (*func_ret_type == NIL)
+                *func_ret_type = retval_type; // Update function's return type in sym_table
 
             // If function return type Double and return value Int -> implicit conversion Int->Double
             if (*func_ret_type == DOUBLE && retval_type == INT)
                 retval_type = DOUBLE;
 
-            // If function's explicit return type isn't UNIT -> match return value type and function signature
-            if (*func_ret_type != UNIT && *func_ret_type != NIL)
+            // If-expression/statement must be checked differently
+            if (program_node->left_ch->type != NODE_IF)
             {
-                // And also last statement if-statement --> special checks, see language spec
-                if (program_node->left_ch->type != NODE_IF)
+                if (retval_type != *func_ret_type)
                 {
-                    if (retval_type != *func_ret_type)
-                    {
-                        fprintf(stderr, "functionDef() -- return value type doesn't match function signature\n");
-                        compilerError(ERROR_TYPE);
-                    }
-                }
-                // If if-statement last, and explicit return type not UNIT, check if every branch has return statement
-                else if (program_node->left_ch->type == NODE_IF && program_node->left_ch->right_ch != NULL &&
-                         program_node->left_ch->right_ch->type != NODE_ELSE)
-                {
-                    AST_NODE *if_node = program_node->left_ch;
-                    bool else_found = false;
-
-                    while (if_node != NULL)
-                    {
-                        if (if_node->type == NODE_ELSE)
-                            else_found = true;
-
-                        bool return_found = false;
-                        AST_NODE *body_program_node = NULL;
-                        if (if_node->left_ch->type == NODE_PODMIENKA)
-                            body_program_node = if_node->left_ch->right_ch;
-                        else
-                            body_program_node = if_node->left_ch;
-                        while (!return_found && body_program_node != NULL)
-                        {
-                            // If found return statement in branch block, correct and continue checking another branch
-                            if (body_program_node->left_ch->token.type == KEYWORD_RETURN)
-                            {
-                                return_found = true;
-                                break;
-                            }
-
-                            body_program_node = body_program_node->right_ch;
-                        }
-
-                        if (!return_found)
-                        {
-                            fprintf(stderr, "functionDef() -- not all if-branches have return statement\n");
-                            compilerError(ERROR_TYPE);
-                        }
-
-                        if_node = if_node->right_ch;
-                    }
-
-                    // Mandatory else-branch when non-Unit explicit function return type and if-statement as last
-                    if (!else_found)
-                    {
-                        fprintf(
-                            stderr,
-                            "functionDef() -- if-statement as last statement doesn't return value in all branches\n");
-                        compilerError(ERROR_TYPE);
-                    }
+                    fprintf(stderr, "functionDef() -- return value type doesn't match function signature\n");
+                    compilerError(ERROR_TYPE);
                 }
             }
-            // Function signature has no explicit return type
-            else if (*func_ret_type == NIL)
-                *func_ret_type = retval_type;
+            else // last statement is if-expression -> due to context, missing else-branch -> branch returning Unit
+            {
+                DataType else_ret_type = UNIT;
+            }
 
-            // If function def has explicit return type UNIT -> returns UNIT no matter what (return values discarded)
+            // // If if-statement last, and explicit return type not UNIT, check if every branch has return statement
+            // else if (program_node->left_ch->type == NODE_IF && program_node->left_ch->right_ch != NULL &&
+            //          program_node->left_ch->right_ch->type != NODE_ELSE)
+            // {
+            //     AST_NODE *if_node = program_node->left_ch;
+            //     bool else_found = false;
+            //
+            //     while (if_node != NULL)
+            //     {
+            //         if (if_node->type == NODE_ELSE)
+            //             else_found = true;
+            //
+            //         bool return_found = false;
+            //         AST_NODE *body_program_node = NULL;
+            //         if (if_node->left_ch->type == NODE_PODMIENKA)
+            //             body_program_node = if_node->left_ch->right_ch;
+            //         else
+            //             body_program_node = if_node->left_ch;
+            //         while (!return_found && body_program_node != NULL)
+            //         {
+            //             // If found return statement in branch block, correct and continue checking another branch
+            //             if (body_program_node->left_ch->token.type == KEYWORD_RETURN)
+            //             {
+            //                 return_found = true;
+            //                 break;
+            //             }
+            //
+            //             body_program_node = body_program_node->right_ch;
+            //         }
+            //
+            //         if (!return_found)
+            //         {
+            //             fprintf(stderr, "functionDef() -- not all if-branches have return statement\n");
+            //             compilerError(ERROR_TYPE);
+            //         }
+            //
+            //         if_node = if_node->right_ch;
+            //     }
+            //
+            //     // Mandatory else-branch when non-Unit explicit function return type and if-statement as last
+            //     if (!else_found)
+            //     {
+            //         fprintf(stderr,
+            //                 "functionDef() -- if-statement as last statement doesn't return value in all
+            //                 branches\n");
+            //         compilerError(ERROR_TYPE);
+            //     }
+            // }
+            // // Else function has explicit return type Unit, last statement evaluated, but discarded
+            // // Returns Unit in that case
+            //
+            // // If function def has explicit return type UNIT -> returns UNIT no matter what (return values discarded)
         }
-        else
-            programStatement(program_node, function_entry, sym_table);
-
-        program_node = program_node->right_ch;
     }
 
     // Exit the current local scope of function body
@@ -312,28 +316,28 @@ static DataType returnStatement(AST_NODE *ret_node, HTEntry *function_entry, Sym
     // check type compatibility with function signature
     if (ret_node->left_ch->type == NODE_CALL)
     {
+        // check type compatibility with function signature
         retval_type = functionCall(ret_node->left_ch, function_entry, sym_table);
+
         // If function return type Double and return value type Int -> implicit conversion Int->Double
         if (func_ret_type == DOUBLE && retval_type == INT)
-        {
             return DOUBLE;
-        }
+
         if (retval_type != func_ret_type && func_ret_type != UNIT)
         {
             fprintf(stderr, "returnStatement() -- return statement's value type doesn't match function signature\n");
             compilerError(ERROR_TYPE);
         }
     }
-    else
+    else // return-statement expression (or wrong nodes -- handled in expr() function)
     {
-        // return-statement with expression (or wrong nodes -- handled in expr() function)
         // check type compatibility with function signature
         retval_type = exprStatement(ret_node->left_ch, function_entry, sym_table);
+
         // If function return type Double and return value type Int -> implicit conversion Int->Double
         if (func_ret_type == DOUBLE && retval_type == INT)
-        {
             return DOUBLE;
-        }
+
         if (retval_type != func_ret_type && func_ret_type != UNIT)
         {
             fprintf(stderr, "returnStatement() -- return value type doesn't match function signature\n");
@@ -342,11 +346,11 @@ static DataType returnStatement(AST_NODE *ret_node, HTEntry *function_entry, Sym
     }
 
     // if function signature has explicit return type Unit, function returns Unit no matter what
-    // Doesn't check for type compatibility in that case
+    // Done like this, so return can return any type in such function without problems
     if (func_ret_type == UNIT)
         return UNIT;
 
-    return UNIT;
+    return retval_type;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1844,6 +1848,7 @@ static void allocateParams(size_t param_count, DataType **param_ptr)
 
 /*
  * Fill sym_table's global scope with all function entries in top-level scope
+ * Also already fills each entry with function's info -- return type, parameters, ...
  *
  * Should be called right before semantic analysis (to support function calls before their respective definition)
  * Call only after checkMain() function, which guarantees correct AST structure of top-level scope
@@ -1878,6 +1883,7 @@ static void insertAllFunctions(AST_NODE *root, SymTable *sym_table)
             function_entry.entry_data.function.return_type = getParamType(function_node->left_ch->left_ch);
         else
             function_entry.entry_data.function.return_type = NIL;
+
         function_entry.entry_data.function.param_count = countParams(function_node->left_ch->right_ch);
 
         size_t param_count = function_entry.entry_data.function.param_count;

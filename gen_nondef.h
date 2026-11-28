@@ -3,9 +3,9 @@
 
 #include "codegen.h"
 
-//Vygeneruje vyraz
+// Vygeneruje vyraz
 void generate_expression(AST_NODE *node, CodegenContext *ctx);
-//Vygeneruje definiciu premennej
+// Vygeneruje definiciu premennej
 void generate_definition(AST_NODE *node, CodegenContext *ctx);
 void generate_assignment(AST_NODE *identifier, AST_NODE *expression, CodegenContext *ctx);
 
@@ -15,11 +15,6 @@ void codegen_list_range_from_stack(CodegenContext *ctx, int inclusive);
 
 void codegen_generate_list_method_expression(AST_NODE *node, CodegenContext *ctx);
 
-
 #endif
 
-
-
-
-
-//FB0
+// FB0
