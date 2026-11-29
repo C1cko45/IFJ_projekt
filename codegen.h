@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Pham Vu Duy Anh, xphamv00
+ */
+
 #ifndef CODEGEN_H
 #define CODEGEN_H
 

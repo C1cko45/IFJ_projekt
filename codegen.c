@@ -1,4 +1,7 @@
-// TODO: header
+/*
+ * IFJ26
+ * Autor: Pham Vu Duy Anh, xphamv00
+ */
 
 #include "codegen.h"
 #include "gen_def.h"
