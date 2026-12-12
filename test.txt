@@ -2,7 +2,7 @@ import ifj26.*
 
 @main
 def runFoo(): Unit =
-    -(-5 < 3) && 5
+    (-5 < 3) && false
     return 42
     5
 
