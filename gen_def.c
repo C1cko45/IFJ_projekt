@@ -1,9 +1,11 @@
-// TODO: header
+/*
+ * IFJ26
+ * Autor: Richard Veselka, xveselr00
+ */
 
 #include "gen_def.h"
 #include "gen_nondef.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 // Vypise CREATEFRAME a PUSHFRAME, cim pripravi prazdny lokalny ramec LF volanej funkcie.

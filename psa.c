@@ -1,6 +1,10 @@
+/*
+ * IFJ26
+ * Autor: Richard Sovič, xsovicr00
+ */
+
 #include "psa.h"
 #include <stddef.h>
-#include <stdio.h>
 
 #include <stdbool.h>
 #include <string.h>

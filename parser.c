@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Richard Sovič, xsovicr00
+ */
+
 #include "parser.h"
 #include "ast.h"
 #include "psa.h"

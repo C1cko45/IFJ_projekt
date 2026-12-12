@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Richard Sovič, xsovicr00
+ */
+
 #ifndef PSA_H
 #define PSA_H
 #include "parser.h"

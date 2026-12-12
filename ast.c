@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Richard Sovič, xsovicr00
+ */
+
 #include "ast.h"
 #include <stdio.h>
 #include <stdlib.h>

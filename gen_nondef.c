@@ -1,4 +1,7 @@
-// TODO: header
+/*
+ * IFJ26
+ * Autor: Richard Veselka, xveselr00
+ */
 
 #include "gen_nondef.h"
 #include <stdio.h>

@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Dominik Deák, xdeakdo00
+ */
+
 #ifndef TOKEN_H
 #define TOKEN_H
 

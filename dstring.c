@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Dominik Deák, xdeakdo00
+ */
+
 #include "dstring.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Richard Sovič, xsovicr00
+ */
+
 #ifndef AST_H
 #define AST_H
 #include "symtable.h"

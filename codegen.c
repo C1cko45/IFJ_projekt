@@ -1,6 +1,6 @@
 /*
  * IFJ26
- * Autor: Pham Vu Duy Anh, xphamv00
+ * Autor: Richard Veselka, xveselr00
  */
 
 #include "codegen.h"

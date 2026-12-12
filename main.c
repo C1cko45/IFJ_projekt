@@ -3,8 +3,6 @@
 #include "parser.h"
 #include "semantic_analysis.h"
 
-// TODO: dopisat ostatne suboru *.h
-
 int main(void)
 {
     AST_NODE *strom = program();

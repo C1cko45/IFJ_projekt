@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Dominik Deák, xdeakdo00
+ */
+
 #ifndef DSTRING_H
 #define DSTRING_H
 

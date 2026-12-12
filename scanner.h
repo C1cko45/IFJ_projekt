@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Dominik Deák, xdeakdo00
+ */
+
 #ifndef SCANNER_H
 #define SCANNER_H
 

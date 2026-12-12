@@ -1,3 +1,8 @@
+/*
+ * IFJ26
+ * Autor: Richard Veselka, xveselr00
+ */
+
 #ifndef GEN_DEF_H
 #define GEN_DEF_H
 
